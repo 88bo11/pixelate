@@ -1,0 +1,24 @@
+# 编译产物（根目录和 cmd/ 子目录下 go build 出来的都算）
+/pixelate
+/pixelate.exe
+/pixelate-web
+/pixelate-web.exe
+/cmd/pixelate/pixelate
+/cmd/pixelate/pixelate.exe
+/cmd/pixelate-web/pixelate-web
+/cmd/pixelate-web/pixelate-web.exe
+/bin/
+/dist/
+
+# 测试产物
+*.test
+*.out
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+
+# 系统文件
+.DS_Store
+Thumbs.db

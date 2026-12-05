@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXELATE // Go 像素风转换器</title>
+
+<style>
+  :root {
+    --bg: #0d0f14;
+    --panel: #151924;
+    --panel-2: #1b2030;
+    --line: #2b3244;
+    --text: #e8ecf5;
+    --muted: #8b94aa;
+    --accent: #7cf6a0;
+    --accent-2: #ffcc66;
+    --danger: #ff7a7a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% -10%, #1c2740 0, transparent 45%),
+      radial-gradient(circle at 95% 110%, #241d33 0, transparent 45%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  h1 { font-size: 22px; letter-spacing: 2px; margin: 0; }
+  h1 span { color: var(--accent); }
+  h1 small { font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  .sub { color: var(--muted); font-size: 12px; }
+
+  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.28);
+  }
+  .card h2 { font-size: 12px; letter-spacing: 1.5px; color: var(--accent-2); margin: 0 0 14px; text-transform: uppercase; }
+
+  .drop {
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 30px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--panel-2);
+    transition: border-color .15s, background .15s;
+  }
+  .drop:hover, .drop.drag { border-color: var(--accent); background: #1b2a24; }
+  .drop > * { pointer-events: none; } /* 拖过里面的文字时高亮不会闪 */
+  .drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .drop .big { font-size: 30px; line-height: 1; margin-bottom: 10px; }
+  .drop .hint { color: var(--muted); font-size: 12px; }
+  input[type=file] { display: none; }
+
+  .field { margin-top: 18px; }
+  .field label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+  .field label b { color: var(--accent); font-weight: 600; }
+  .field .hint { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+
+  button {
+    font-family: var(--mono); font-size: 13px; cursor: pointer;
+    border-radius: 7px; padding: 11px 12px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text); transition: .15s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #08120c; border-color: var(--accent); font-weight: 700; }
+  button.primary:hover:not(:disabled) { background: #a0ffba; }
+
+  .previews { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .previews { grid-template-columns: 1fr; } }
+  .frame {
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel-2);
+  }
+  .frame .bar {
+    display: flex; justify-content: space-between; gap: 8px;
+    padding: 8px 11px; border-bottom: 1px solid var(--line);
+    font-size: 11px; color: var(--muted); letter-spacing: 1px;
+  }
+
+  /* 棋盘格底，透明图也能看清 */
+  .stage {
+    height: 300px; display: grid; place-items: center; padding: 12px;
+    background-color: #202534;
+    background-image:
+      linear-gradient(45deg, #252b3c 25%, transparent 25%),
+      linear-gradient(-45deg, #252b3c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #252b3c 75%),
+      linear-gradient(-45deg, transparent 75%, #252b3c 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+  }
+  /* pixelated 关掉浏览器的插值，放大后是硬边的色块 */
+  .stage img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
+  .empty { color: var(--muted); font-size: 12px; text-align: center; }
+  .meta { padding: 9px 11px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); min-height: 34px; }
+  .hidden { display: none !important; }
+
+  .status { margin-top: 16px; font-size: 12px; color: var(--muted); min-height: 20px; }
+  .status.err { color: var(--danger); }
+  .status.ok { color: var(--accent); }
+  .pipeline { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 11px; color: var(--muted); }
+  .chip b { color: var(--accent-2); font-weight: 500; }
+
+  .flow-card { margin-top: 18px; }
+  /* 屏幕太窄时左右滑动，不跟着缩小 */
+  .flow-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .flow {
+    display: block; width: 100%; min-width: 700px; max-width: 860px; height: auto; margin: 0 auto;
+    font-family: var(--mono);
+  }
+  .flow .node { fill: var(--panel-2); stroke: var(--line); }
+  .flow .frame { fill: rgba(255, 204, 102, .03); stroke: var(--line); }
+  .flow .step { fill: var(--panel); stroke: var(--line); }
+  .flow .result { fill: #17251d; stroke: var(--accent); }
+  .flow .link { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: .85; }
+  .flow .back { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .flow .head { fill: var(--accent); }
+  .flow .head-muted { fill: var(--muted); }
+  .flow text { fill: var(--text); font-size: 14px; font-weight: 600; }
+  .flow .t-code { font-size: 13px; }
+  .flow .t-sub, .flow .t-note { fill: var(--muted); font-size: 12px; font-weight: 400; }
+  .flow .t-num { fill: var(--accent); font-weight: 700; }
+  .flow .t-cn { fill: var(--accent-2); font-size: 13px; font-weight: 500; }
+  .flow .t-label { fill: var(--accent-2); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; }
+
+  footer { margin-top: 22px; color: var(--muted); font-size: 11px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>PIXEL<span>ATE</span> <small>// Go 像素风转换器</small></h1>
+    <div class="sub">decode → pixelate → quantize → nearest-neighbor</div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>01 / 输入与参数</h2>
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="选择或拖入一张 PNG / JPG 图片">
+        <div class="big">▣</div>
+        <div>拖图片到这里，或点击选择</div>
+        <div class="hint">PNG / JPG · 最大 32 MB</div>
+      </div>
+      <input type="file" id="file" accept="image/png,image/jpeg">
+
+      <div class="field">
+        <label>像素块边长 <b id="blockVal">8 px</b></label>
+        <input type="range" id="block" min="2" max="32" step="1" value="8">
+      </div>
+      <div class="field">
+        <label>每通道量化档数 <b id="levelsVal">16 档 / 4096 色</b></label>
+        <input type="range" id="levels" min="2" max="16" step="1" value="16">
+        <div class="hint">档数越高越接近原图；8 档以下像素风更明显</div>
+      </div>
+
+      <div class="row">
+        <button class="primary" id="convert">生成像素图</button>
+        <button id="download" disabled>下载 PNG</button>
+      </div>
+      <div class="status" id="status">等待输入…</div>
+    </section>
+
+    <section class="card">
+      <h2>02 / 对比预览</h2>
+      <div class="previews">
+        <div class="frame">
+          <div class="bar"><span>ORIGINAL</span><span>输入</span></div>
+          <div class="stage">
+            <div class="empty" id="srcEmpty">尚未载入图片</div>
+            <img id="srcImg" class="hidden" alt="原图">
+          </div>
+          <div class="meta" id="srcMeta">—</div>
+        </div>
+        <div class="frame">
+          <div class="bar"><span>PIXELATED</span><span>输出</span></div>
+          <div class="stage">
+            <div class="empty" id="outEmpty">等待生成</div>
+            <img id="outImg" class="hidden" alt="像素图">
+          </div>
+          <div class="meta" id="outMeta">—</div>
+        </div>
+      </div>
+      <div class="pipeline">
+        <span class="chip"><b>1</b> 解码</span>
+        <span class="chip"><b>2</b> 块平均</span>
+        <span class="chip"><b>3</b> 通道量化</span>
+        <span class="chip"><b>4</b> 最近邻放大</span>
+      </div>
+    </section>
+  </div>
+
+  <section class="card flow-card">
+    <h2>03 / 处理链路</h2>
+    <div class="flow-scroll">
+      <svg class="flow" viewBox="0 0 760 460" role="img" aria-labelledby="flow-title flow-desc">
+        <title id="flow-title">处理链路图</title>
+        <desc id="flow-desc">原图从命令行或网页进来，交给 pixelate 包，经过解码、块平均、量化、最近邻放大四步，输出 PNG。</desc>
+        <defs>
+          <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+            <path class="head" d="M0 0 L10 5 L0 10 z"/>
+          </marker>
+          <marker id="flow-arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+            <path class="head-muted" d="M0 0 L10 5 L0 10 z"/>
+          </marker>
+        </defs>
+
+        <rect class="node" x="280" y="8" width="200" height="56" rx="8"/>
+        <text x="380" y="31" text-anchor="middle">原图</text>
+        <text class="t-sub" x="380" y="50" text-anchor="middle">PNG / JPEG</text>
+
+        <line class="link" x1="380" y1="64" x2="380" y2="84"/>
+        <line class="link" x1="160" y1="84" x2="560" y2="84"/>
+        <line class="link" x1="160" y1="84" x2="160" y2="100" marker-end="url(#flow-arrow)"/>
+        <line class="link" x1="560" y1="84" x2="560" y2="100" marker-end="url(#flow-arrow)"/>
+
+        <rect class="node" x="35" y="104" width="250" height="84" rx="8"/>
+        <text x="160" y="129" text-anchor="middle">命令行入口</text>
+        <text class="t-code" x="160" y="150" text-anchor="middle">cmd/pixelate</text>
+        <text class="t-sub" x="160" y="171" text-anchor="middle">-in 读入文件 · -out 写出 PNG</text>
+
+        <rect class="node" x="435" y="104" width="250" height="84" rx="8"/>
+        <text x="560" y="129" text-anchor="middle">网页入口</text>
+        <text class="t-code" x="560" y="150" text-anchor="middle">cmd/pixelate-web</text>
+        <text class="t-sub" x="560" y="171" text-anchor="middle">拖入图片 → POST /api/convert</text>
+
+        <line class="link" x1="160" y1="188" x2="160" y2="206"/>
+        <line class="link" x1="560" y1="188" x2="560" y2="206"/>
+        <line class="link" x1="160" y1="206" x2="560" y2="206"/>
+        <line class="link" x1="360" y1="206" x2="360" y2="232" marker-end="url(#flow-arrow)"/>
+        <text class="t-note" x="372" y="226">进程内调用</text>
+
+        <rect class="frame" x="20" y="236" width="680" height="132" rx="10"/>
+        <text class="t-label" x="36" y="259">pixelate 包</text>
+        <text class="t-sub" x="142" y="259">两种入口共用</text>
+
+        <rect class="step" x="36" y="274" width="141" height="70" rx="8"/>
+        <text x="48" y="295"><tspan class="t-num">1</tspan><tspan class="t-code" dx="7">Decode</tspan></text>
+        <text class="t-cn" x="48" y="316">解码</text>
+        <text class="t-sub" x="48" y="335">读入 PNG / JPEG</text>
+
+        <rect class="step" x="205" y="274" width="141" height="70" rx="8"/>
+        <text x="217" y="295"><tspan class="t-num">2</tspan><tspan class="t-code" dx="7">Pixelate</tspan></text>
+        <text class="t-cn" x="217" y="316">块平均</text>
+        <text class="t-sub" x="217" y="335">每块取一个平均色</text>
+
+        <rect class="step" x="374" y="274" width="141" height="70" rx="8"/>
+        <text x="386" y="295"><tspan class="t-num">3</tspan><tspan class="t-code" dx="7">Quantize</tspan></text>
+        <text class="t-cn" x="386" y="316">量化</text>
+        <text class="t-sub" x="386" y="335">最多 levels³ 色</text>
+
+        <rect class="step" x="543" y="274" width="141" height="70" rx="8"/>
+        <text x="555" y="295"><tspan class="t-num">4</tspan><tspan class="t-code" dx="7">ScaleNearest</tspan></text>
+        <text class="t-cn" x="555" y="316">最近邻放大</text>
+        <text class="t-sub" x="555" y="335">放大回原图尺寸</text>
+
+        <line class="link" x1="181" y1="309" x2="201" y2="309" marker-end="url(#flow-arrow)"/>
+        <line class="link" x1="350" y1="309" x2="370" y2="309" marker-end="url(#flow-arrow)"/>
+        <line class="link" x1="519" y1="309" x2="539" y2="309" marker-end="url(#flow-arrow)"/>
+
+        <line class="link" x1="360" y1="368" x2="360" y2="390" marker-end="url(#flow-arrow)"/>
+        <rect class="result" x="210" y="394" width="300" height="56" rx="8"/>
+        <text x="360" y="417" text-anchor="middle">输出 PNG</text>
+        <text class="t-sub" x="360" y="436" text-anchor="middle">Encode · 尺寸与原图一致</text>
+
+        <path class="back" d="M510 422 H724 V146 H690" marker-end="url(#flow-arrow-muted)"/>
+        <text class="t-note" x="746" y="284" text-anchor="middle" transform="rotate(-90 746 284)">PNG 响应 · 回到页面预览 / 下载</text>
+      </svg>
+    </div>
+  </section>
+
+  <footer>无第三方依赖</footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var file = null, srcURL = null, outURL = null;
+  var lastParams = null; // 上次生成用的参数
+
+  function status(msg, kind) {
+    var el = $('status');
+    el.textContent = msg;
+    el.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function syncLabels() {
+    $('blockVal').textContent = $('block').value + ' px';
+    var lv = parseInt($('levels').value, 10);
+    $('levelsVal').textContent = lv + ' 档 / ' + (lv * lv * lv) + ' 色';
+  }
+  $('block').addEventListener('input', syncLabels);
+  $('levels').addEventListener('input', syncLabels);
+  syncLabels();
+
+  // 换图后把上一次的结果清掉
+  function resetOutput() {
+    if (outURL) URL.revokeObjectURL(outURL);
+    outURL = null;
+    lastParams = null;
+    $('outImg').classList.add('hidden');
+    $('outImg').removeAttribute('src');
+    $('outEmpty').classList.remove('hidden');
+    $('outMeta').textContent = '—';
+    $('download').disabled = true;
+  }
+
+  function loadFile(f) {
+    if (!f) return;
+    if (f.type !== 'image/png' && f.type !== 'image/jpeg') {
+      status('只支持 PNG / JPG', 'err');
+      return;
+    }
+    if (f.size > 32 * 1024 * 1024) {
+      status('文件超过 32 MB', 'err');
+      return;
+    }
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function () {
+      file = f;
+      if (srcURL) URL.revokeObjectURL(srcURL);
+      srcURL = url;
+      $('srcImg').src = url;
+      $('srcImg').classList.remove('hidden');
+      $('srcEmpty').classList.add('hidden');
+      $('srcMeta').textContent = img.naturalWidth + '×' + img.naturalHeight + ' · ' + (f.size / 1024).toFixed(1) + ' KB';
+      resetOutput();
+      status('已载入：' + f.name);
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      status('图片解码失败', 'err');
+    };
+    img.src = url;
+  }
+
+  $('drop').addEventListener('click', function () { $('file').click(); });
+  $('drop').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); }
+  });
+  $('file').addEventListener('change', function (e) { loadFile(e.target.files[0]); });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    $('drop').addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.add('drag'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    $('drop').addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.remove('drag'); });
+  });
+  $('drop').addEventListener('drop', function (e) {
+    if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
+  });
+  // 拖到虚线框外面时浏览器会自己打开图片，拦掉
+  ['dragover', 'drop'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) { e.preventDefault(); });
+  });
+
+  $('convert').addEventListener('click', function () {
+    if (!file) { status('先选一张图片', 'err'); return; }
+    var btn = $('convert');
+    btn.disabled = true;
+    btn.textContent = '转换中…';
+    status('正在转换…');
+    var params = { block: $('block').value, levels: $('levels').value };
+
+    var fd = new FormData();
+    fd.append('image', file);
+    fd.append('block', params.block);
+    fd.append('levels', params.levels);
+
+    fetch('/api/convert', { method: 'POST', body: fd })
+      .then(function (res) {
+        if (!res.ok) return res.text().then(function (t) { throw new Error(t.slice(0, 300)); });
+        return res.blob().then(function (blob) { return { blob: blob, res: res }; });
+      })
+      .then(function (out) {
+        if (outURL) URL.revokeObjectURL(outURL);
+        outURL = URL.createObjectURL(out.blob);
+        lastParams = params;
+        $('outImg').src = outURL;
+        $('outImg').classList.remove('hidden');
+        $('outEmpty').classList.add('hidden');
+        $('outMeta').textContent = '输出 ' + out.res.headers.get('X-Output-Size') +
+          ' · 颜色上限 ' + out.res.headers.get('X-Color-Cap');
+        $('download').disabled = false;
+        status('完成 · block=' + params.block + ' · levels=' + params.levels, 'ok');
+      })
+      .catch(function (err) { status('失败：' + err.message, 'err'); })
+      .then(function () {
+        btn.disabled = false;
+        btn.textContent = '生成像素图';
+      });
+  });
+
+  $('download').addEventListener('click', function () {
+    if (!outURL || !lastParams) return;
+    var a = document.createElement('a');
+    a.href = outURL;
+    a.download = 'pixel-' + lastParams.block + '-' + lastParams.levels + '.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+})();
+</script>
+</body>
+</html>
