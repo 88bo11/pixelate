@@ -41,7 +41,19 @@ func BenchmarkApply(b *testing.B) {
 	for _, block := range []int{8, 4, 2} {
 		b.Run(fmt.Sprintf("block=%d", block), func(b *testing.B) {
 			for i := 0; i < b.N; i++ {
-				Apply(img, block, 16)
+				Apply(img, Options{Block: block, Levels: 16})
+			}
+		})
+	}
+}
+
+// 每种风格用默认参数跑一遍，1920×1080 的图。
+func BenchmarkStyles(b *testing.B) {
+	img := synthImage(1920, 1080, 6)
+	for _, st := range Styles {
+		b.Run(st.ID, func(b *testing.B) {
+			for i := 0; i < b.N; i++ {
+				Apply(img, Options{Style: st.ID})
 			}
 		})
 	}

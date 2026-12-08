@@ -532,7 +532,10 @@ func TestApply(t *testing.T) {
 			t.Fatalf("Decode: %v", err)
 		}
 
-		got := Apply(decoded, 4, 4)
+		got, err := Apply(decoded, Options{Block: 4, Levels: 4})
+		if err != nil {
+			t.Fatalf("Apply(%dx%d): %v", w, h, err)
+		}
 		if want := image.Rect(0, 0, w, h); got.Bounds() != want {
 			t.Errorf("Apply(%dx%d) 输出范围 = %v, want %v", w, h, got.Bounds(), want)
 		}

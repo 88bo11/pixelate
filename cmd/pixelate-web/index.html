@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-zcode-design>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,295 +7,550 @@
 
 <style>
   :root {
-    --bg: #0d0f14;
-    --panel: #151924;
-    --panel-2: #1b2030;
-    --line: #2b3244;
+    /* 面板和文字 */
+    --bg: #1c2030;
+    --grid: #242a3e;
+    --panel: #10131a;
+    --panel-2: #1a1f2b;
+    --panel-3: #232a3a;
+    --ink: #050608;        /* 硬投影 */
+    --edge: #3a4460;       /* 面板边框 */
+    --line-strong: #6b7899; /* 控件边框 */
     --text: #e8ecf5;
-    --muted: #8b94aa;
+    --muted: #9aa3b8;
     --accent: #7cf6a0;
-    --accent-2: #ffcc66;
-    --danger: #ff7a7a;
+    --accent-soft: #18281f;
+    --accent-ink: #08120c;
+    --eyebrow: #ffcc66;
+    --danger: #ff8a8a;
+
+    /* 掌机的四种配色，从最暗到最亮，和 Go 里的表一致 */
+    --pal-green-0: #0f380f; --pal-green-1: #306230; --pal-green-2: #8bac0f; --pal-green-3: #9bbc0f;
+    --pal-gray-0: #1a1a1a;  --pal-gray-1: #5a5a5a;  --pal-gray-2: #a8a8a8; --pal-gray-3: #e0e0e0;
+    --pal-amber-0: #2e1a00; --pal-amber-1: #8a5200; --pal-amber-2: #d99a3c; --pal-amber-3: #ffe6b3;
+    --pal-blue-0: #0f2d4a;  --pal-blue-1: #2a6a8a;  --pal-blue-2: #6fb8d8; --pal-blue-3: #d8f4ff;
+    /* 8-bit 主机的 16 色 */
+    --con-0: #10121c; --con-1: #3b4261; --con-2: #8b93a7; --con-3: #f2f0e6;
+    --con-4: #8e2b3c; --con-5: #e5484d; --con-6: #f08a3c; --con-7: #f7d154;
+    --con-8: #86d45c; --con-9: #2f9e5b; --con-10: #3fb8c9; --con-11: #2d4fa3;
+    --con-12: #4f8df0; --con-13: #8a5bd6; --con-14: #e070b8; --con-15: #9a6b45;
+
+    /* 字号 6 级 */
+    --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-28: 28px;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --r: 4px;
+    --shadow: 4px 4px 0 var(--ink);
+    --shadow-sm: 2px 2px 0 var(--ink);
   }
   * { box-sizing: border-box; }
-
+  html { color-scheme: dark; }
   body {
     margin: 0;
     min-height: 100vh;
-    background:
-      radial-gradient(circle at 15% -10%, #1c2740 0, transparent 45%),
-      radial-gradient(circle at 95% 110%, #241d33 0, transparent 45%),
-      var(--bg);
     color: var(--text);
     font-family: var(--mono);
-    font-size: 14px;
+    font-size: var(--fs-14);
     line-height: 1.6;
-  }
-
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-  h1 { font-size: 22px; letter-spacing: 2px; margin: 0; }
-  h1 span { color: var(--accent); }
-  h1 small { font-size: 13px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
-  .sub { color: var(--muted); font-size: 12px; }
-
-  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 18px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.28);
-  }
-  .card h2 { font-size: 12px; letter-spacing: 1.5px; color: var(--accent-2); margin: 0 0 14px; text-transform: uppercase; }
-
-  .drop {
-    border: 1px dashed var(--line);
-    border-radius: 8px;
-    padding: 30px 16px;
-    text-align: center;
-    cursor: pointer;
-    background: var(--panel-2);
-    transition: border-color .15s, background .15s;
-  }
-  .drop:hover, .drop.drag { border-color: var(--accent); background: #1b2a24; }
-  .drop > * { pointer-events: none; } /* 拖过里面的文字时高亮不会闪 */
-  .drop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .drop .big { font-size: 30px; line-height: 1; margin-bottom: 10px; }
-  .drop .hint { color: var(--muted); font-size: 12px; }
-  input[type=file] { display: none; }
-
-  .field { margin-top: 18px; }
-  .field label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 7px; }
-  .field label b { color: var(--accent); font-weight: 600; }
-  .field .hint { color: var(--muted); font-size: 11px; margin-top: 4px; }
-  input[type=range] { width: 100%; accent-color: var(--accent); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
-
-  button {
-    font-family: var(--mono); font-size: 13px; cursor: pointer;
-    border-radius: 7px; padding: 11px 12px; border: 1px solid var(--line);
-    background: var(--panel-2); color: var(--text); transition: .15s;
-  }
-  button:hover:not(:disabled) { border-color: var(--accent); }
-  button:disabled { opacity: .4; cursor: not-allowed; }
-  button.primary { background: var(--accent); color: #08120c; border-color: var(--accent); font-weight: 700; }
-  button.primary:hover:not(:disabled) { background: #a0ffba; }
-
-  .previews { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 560px) { .previews { grid-template-columns: 1fr; } }
-  .frame {
-    border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel-2);
-  }
-  .frame .bar {
-    display: flex; justify-content: space-between; gap: 8px;
-    padding: 8px 11px; border-bottom: 1px solid var(--line);
-    font-size: 11px; color: var(--muted); letter-spacing: 1px;
-  }
-
-  /* 棋盘格底，透明图也能看清 */
-  .stage {
-    height: 300px; display: grid; place-items: center; padding: 12px;
-    background-color: #202534;
+    background-color: var(--bg);
     background-image:
-      linear-gradient(45deg, #252b3c 25%, transparent 25%),
-      linear-gradient(-45deg, #252b3c 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #252b3c 75%),
-      linear-gradient(-45deg, transparent 75%, #252b3c 75%);
-    background-size: 18px 18px;
-    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
-  /* pixelated 关掉浏览器的插值，放大后是硬边的色块 */
-  .stage img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
-  .empty { color: var(--muted); font-size: 12px; text-align: center; }
-  .meta { padding: 9px 11px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); min-height: 34px; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
   .hidden { display: none !important; }
 
-  .status { margin-top: 16px; font-size: 12px; color: var(--muted); min-height: 20px; }
-  .status.err { color: var(--danger); }
-  .status.ok { color: var(--accent); }
-  .pipeline { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 11px; color: var(--muted); }
-  .chip b { color: var(--accent-2); font-weight: 500; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 48px; }
 
-  .flow-card { margin-top: 18px; }
-  /* 屏幕太窄时左右滑动，不跟着缩小 */
-  .flow-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-  .flow {
-    display: block; width: 100%; min-width: 700px; max-width: 860px; height: auto; margin: 0 auto;
-    font-family: var(--mono);
+  /* 页眉 */
+  .top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo { width: 40px; height: 40px; display: block; border: 2px solid var(--edge); box-shadow: var(--shadow-sm); }
+  h1 { margin: 0; font-size: var(--fs-28); line-height: 1.2; font-weight: 600; letter-spacing: .08em; }
+  h1 span { color: var(--accent); }
+  h1 small { font-size: var(--fs-14); font-weight: 400; letter-spacing: 0; color: var(--muted); margin-left: 10px; }
+  .flow-line { margin: 0; color: var(--muted); font-size: var(--fs-13); }
+
+  /* 工作区：左边调参数，右边看结果 */
+  .workbench { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 24px; align-items: stretch; }
+  .panel { background: var(--panel); border: 2px solid var(--edge); border-radius: var(--r); box-shadow: var(--shadow); }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 18px; border-bottom: 2px solid var(--edge); }
+  h2 { margin: 0; font-size: var(--fs-16); font-weight: 600; line-height: 1.4; }
+  h2 b { color: var(--eyebrow); font-weight: 600; margin-right: 8px; }
+
+  /* 01 风格 */
+  .controls { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .tile {
+    position: relative; min-height: 58px; padding: 8px 10px;
+    display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; column-gap: 10px;
+    background: var(--panel-2); border: 2px solid var(--line-strong); border-radius: 3px; cursor: pointer;
+    transition: background-color .12s, box-shadow .12s;
   }
-  .flow .node { fill: var(--panel-2); stroke: var(--line); }
-  .flow .frame { fill: rgba(255, 204, 102, .03); stroke: var(--line); }
-  .flow .step { fill: var(--panel); stroke: var(--line); }
-  .flow .result { fill: #17251d; stroke: var(--accent); }
-  .flow .link { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: .85; }
-  .flow .back { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
-  .flow .head { fill: var(--accent); }
-  .flow .head-muted { fill: var(--muted); }
-  .flow text { fill: var(--text); font-size: 14px; font-weight: 600; }
-  .flow .t-code { font-size: 13px; }
-  .flow .t-sub, .flow .t-note { fill: var(--muted); font-size: 12px; font-weight: 400; }
-  .flow .t-num { fill: var(--accent); font-weight: 700; }
-  .flow .t-cn { fill: var(--accent-2); font-size: 13px; font-weight: 500; }
-  .flow .t-label { fill: var(--accent-2); font-size: 12px; font-weight: 600; letter-spacing: 1.5px; }
+  .tile:hover { background: var(--panel-3); }
+  .tile:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: var(--shadow-sm); }
+  .tile:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+  .tile input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  .ico { grid-row: 1 / span 2; width: 36px; height: 36px; display: block; }
+  .t-name { font-size: var(--fs-14); font-weight: 500; line-height: 1.4; }
+  .t-blurb { font-size: var(--fs-12); color: var(--muted); line-height: 1.5; }
+  /* 7 个贴片，最后一个占满一行 */
+  .styles .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
-  footer { margin-top: 22px; color: var(--muted); font-size: 11px; text-align: center; }
+  /* 02 参数 */
+  .field { margin: 12px 0 0; padding: 0; border: 0; min-width: 0; }
+  .f-label { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-14); margin-bottom: 6px; }
+  .f-label b { font-weight: 600; white-space: nowrap; }
+  .field legend { padding: 0; font-size: var(--fs-14); margin-bottom: 6px; }
+  .hint { font-size: var(--fs-12); color: var(--muted); margin-top: 4px; }
+
+  input[type=range] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 8px; background: var(--panel); border: 2px solid var(--line-strong); border-radius: 2px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; background: var(--text); border: 2px solid var(--ink); border-radius: 2px; box-shadow: 2px 2px 0 var(--ink); }
+  input[type=range]::-moz-range-track { height: 8px; background: var(--panel); border: 2px solid var(--line-strong); border-radius: 2px; }
+  input[type=range]::-moz-range-thumb { width: 16px; height: 16px; background: var(--text); border: 2px solid var(--ink); border-radius: 2px; }
+
+  .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .swatch {
+    position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 42px; padding: 6px 8px;
+    background: var(--panel-2); border: 2px solid var(--line-strong); border-radius: 3px; cursor: pointer;
+    font-size: var(--fs-13); transition: background-color .12s;
+  }
+  .swatch:hover { background: var(--panel-3); }
+  .swatch:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .swatch:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+  .swatch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  .strip { display: flex; height: 10px; border: 1px solid var(--ink); }
+  .strip i { flex: 1; }
+  .strip.pal { height: 14px; margin-bottom: 6px; }
+
+  /* 按钮：硬投影，按下去沉 2px */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 14px;
+    font: 500 var(--fs-14)/1.2 var(--mono); color: var(--text); background: var(--panel-2);
+    border: 2px solid var(--line-strong); border-radius: 3px; box-shadow: var(--shadow-sm); cursor: pointer;
+    transition: transform .12s, box-shadow .12s, background-color .12s, border-color .12s;
+  }
+  .btn:hover:not(:disabled) { background: var(--panel-3); border-color: var(--text); }
+  .btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: none; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .btn.primary { width: 100%; min-height: 48px; background: var(--accent); color: var(--accent-ink); border-color: var(--ink); font-size: var(--fs-16); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: #93ffba; border-color: var(--ink); }
+  .actions { margin-top: auto; padding-top: 10px; }
+  .key-hint { margin-top: 6px; text-align: center; font-size: var(--fs-12); color: var(--muted); }
+  kbd { font-family: var(--mono); padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 2px; }
+  .status { margin: 10px 0 0; font-size: var(--fs-13); color: var(--muted); min-height: 20px; overflow-wrap: anywhere; }
+  .status.ok { color: var(--accent); }
+  .status.err { color: var(--danger); }
+
+  /* 03 预览 */
+  .view { display: flex; flex-direction: column; min-width: 0; }
+  .head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .stage {
+    position: relative; flex: 1; display: grid; place-items: center; min-height: 460px; padding: 20px;
+    background-color: #121624;
+    background-image:
+      linear-gradient(45deg, #171c2c 25%, transparent 25%),
+      linear-gradient(-45deg, #171c2c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #171c2c 75%),
+      linear-gradient(-45deg, transparent 75%, #171c2c 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  }
+  .stage.drag::after { content: ""; position: absolute; inset: 8px; border: 2px dashed var(--accent); pointer-events: none; }
+  .stage.wall-open { height: auto; }
+
+  .drop {
+    width: min(100%, 520px); min-height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: 32px 24px; background: var(--panel-2); border: 2px dashed var(--line-strong); border-radius: var(--r);
+    color: var(--text); font-family: var(--mono); cursor: pointer; transition: border-color .12s, background-color .12s;
+  }
+  .drop:hover, .drop.drag { border-color: var(--accent); background-color: #1b2a24; }
+  .drop > * { pointer-events: none; } /* 拖过里面的文字时高亮不会闪 */
+  .drop-fig { width: 216px; height: 144px; display: block; border: 2px solid var(--ink); box-shadow: var(--shadow-sm); }
+  .drop-title { display: block; font-size: var(--fs-20); font-weight: 500; line-height: 1.3; }
+  .drop-hint { display: block; font-size: var(--fs-13); color: var(--muted); }
+
+  .canvas { position: relative; border: 2px solid var(--ink); box-shadow: var(--shadow); background: var(--panel-2); overflow: hidden; user-select: none; touch-action: pan-y; cursor: ew-resize; }
+  .canvas img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-user-drag: none; }
+  /* pixelated 关掉浏览器的插值，放大后是硬边的色块 */
+  #outImg { image-rendering: pixelated; clip-path: inset(0 0 0 var(--wipe, 50%)); }
+  .wipe { position: absolute; top: 0; bottom: 0; left: var(--wipe, 50%); width: 28px; margin-left: -14px; display: grid; place-items: center; cursor: ew-resize; touch-action: none; }
+  .wipe::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--text); }
+  .grip { position: relative; width: 28px; height: 44px; display: grid; place-items: center; background: var(--text); color: var(--ink); border: 2px solid var(--ink); border-radius: 3px; box-shadow: var(--shadow-sm); }
+  .grip svg { width: 16px; height: 16px; display: block; }
+  .wipe:focus-visible { outline: none; }
+  .wipe:focus-visible .grip { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tag { position: absolute; top: 8px; padding: 2px 8px; font-size: var(--fs-12); font-weight: 500; line-height: 1.6; color: var(--text); background: rgba(5, 6, 8, .84); border-radius: 2px; pointer-events: none; }
+  .tag-src { left: 8px; }
+  .tag-out { right: 8px; }
+  .tag-hint { top: auto; bottom: 8px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  .tag-busy { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+
+  .wall { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .wall-btn {
+    display: flex; flex-direction: column; gap: 6px; padding: 6px; text-align: left;
+    background: var(--panel-2); border: 2px solid var(--line-strong); border-radius: 3px; color: var(--text); font-family: var(--mono); cursor: pointer;
+    transition: transform .12s, border-color .12s;
+  }
+  .wall-btn:hover { border-color: var(--text); }
+  .wall-btn:active { transform: translate(2px, 2px); }
+  .wall-btn.current { border-color: var(--eyebrow); }
+  .wall-btn img { display: block; width: 100%; aspect-ratio: var(--ar); object-fit: cover; background: var(--panel); }
+  .wall-cap { font-size: var(--fs-12); line-height: 1.5; padding: 0 2px 2px; }
+  .wall-cap b { display: block; font-size: var(--fs-13); font-weight: 600; }
+  .wall-cap span { display: block; color: var(--muted); }
+
+  .view-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; padding: 8px 18px; border-top: 2px solid var(--edge); font-size: var(--fs-12); color: var(--muted); min-height: 40px; }
+
+  /* 04 处理链路 */
+  .doc { margin-top: 24px; padding: 18px; }
+  .doc h2 { margin-bottom: 12px; }
+  /* 屏幕太窄时左右滑动，不跟着缩小（最小宽度和 viewBox 一样，图里的字不会被缩小） */
+  .flow-scroll { overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .flow { display: block; width: 100%; min-width: 760px; max-width: 920px; height: auto; margin: 0 auto; font-family: var(--mono); }
+  .flow .shadow { fill: var(--ink); }
+  .flow .node, .flow .step { fill: var(--panel-2); stroke: var(--line-strong); stroke-width: 2; }
+  .flow .frame { fill: var(--panel); stroke: var(--edge); stroke-width: 2; }
+  .flow .result { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .flow .link { fill: none; stroke: var(--text); stroke-width: 2; }
+  .flow .back { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 5; }
+  .flow .head { fill: var(--text); }
+  .flow .head-muted { fill: var(--muted); }
+  .flow text { fill: var(--text); font-size: var(--fs-14); font-weight: 600; }
+  .flow .t-code { font-size: var(--fs-13); }
+  .flow .t-sub, .flow .t-note { fill: var(--muted); font-size: var(--fs-12); font-weight: 400; }
+  .flow .t-num { fill: var(--accent); font-weight: 600; }
+  .flow .t-cn { fill: var(--eyebrow); font-size: var(--fs-13); font-weight: 500; }
+  .flow .t-label { fill: var(--eyebrow); font-size: var(--fs-12); font-weight: 600; letter-spacing: .06em; }
+
+  footer { margin-top: 24px; color: var(--muted); font-size: var(--fs-12); text-align: center; }
+
+  @media (max-width: 1100px) { .wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 960px) {
+    .workbench { grid-template-columns: minmax(0, 1fr); }
+    /* 单列时预览区的高度跟着图走，脚本会把图限制在七成屏高以内 */
+    .stage { flex: none; height: auto; min-height: 260px; }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 20px 16px 40px; }
+    h1 small { display: block; margin: 2px 0 0; }
+    .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stage { padding: 12px; }
+    .drop-fig { width: 180px; height: 120px; }
+  }
+  @media (hover: none) { .key-hint { display: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .tile, .swatch, .drop, .wall-btn { transition: none; }
+    .btn:active:not(:disabled), .wall-btn:active { transform: none; }
+    .btn:active:not(:disabled) { box-shadow: var(--shadow-sm); }
+  }
 </style>
 </head>
+
 <body>
 <div class="wrap">
-  <header>
-    <h1>PIXEL<span>ATE</span> <small>// Go 像素风转换器</small></h1>
-    <div class="sub">decode → pixelate → quantize → nearest-neighbor</div>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" fill="#050608"/>
+        <rect x="4" y="4" width="14" height="14" fill="#0f380f"/>
+        <rect x="22" y="4" width="14" height="14" fill="#306230"/>
+        <rect x="4" y="22" width="14" height="14" fill="#8bac0f"/>
+        <rect x="22" y="22" width="14" height="14" fill="#9bbc0f"/>
+      </svg>
+      <h1>PIXEL<span>ATE</span> <small>// Go 像素风转换器</small></h1>
+    </div>
+    <p class="flow-line">decode → pixelate → style → nearest-neighbor</p>
   </header>
 
-  <div class="grid">
-    <section class="card">
-      <h2>01 / 输入与参数</h2>
-      <div class="drop" id="drop" role="button" tabindex="0" aria-label="选择或拖入一张 PNG / JPG 图片">
-        <div class="big">▣</div>
-        <div>拖图片到这里，或点击选择</div>
-        <div class="hint">PNG / JPG · 最大 32 MB</div>
-      </div>
-      <input type="file" id="file" accept="image/png,image/jpeg">
-
-      <div class="field">
-        <label>像素块边长 <b id="blockVal">8 px</b></label>
-        <input type="range" id="block" min="2" max="32" step="1" value="8">
-      </div>
-      <div class="field">
-        <label>每通道量化档数 <b id="levelsVal">16 档 / 4096 色</b></label>
-        <input type="range" id="levels" min="2" max="16" step="1" value="16">
-        <div class="hint">档数越高越接近原图；8 档以下像素风更明显</div>
-      </div>
-
-      <div class="row">
-        <button class="primary" id="convert">生成像素图</button>
-        <button id="download" disabled>下载 PNG</button>
-      </div>
-      <div class="status" id="status">等待输入…</div>
-    </section>
-
-    <section class="card">
-      <h2>02 / 对比预览</h2>
-      <div class="previews">
-        <div class="frame">
-          <div class="bar"><span>ORIGINAL</span><span>输入</span></div>
-          <div class="stage">
-            <div class="empty" id="srcEmpty">尚未载入图片</div>
-            <img id="srcImg" class="hidden" alt="原图">
+  <main>
+    <div class="workbench">
+      <form class="panel controls" id="controls">
+        <section aria-labelledby="style-title">
+          <h2 id="style-title"><b>01</b> 风格</h2>
+          <div class="styles">
+            <label class="tile" data-style="pixel" data-block="8" data-levels="16">
+              <input type="radio" name="style" value="pixel" checked>
+              <svg class="ico" viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="2" y="2" width="8" height="8" fill="#e5484d"/><rect x="12" y="2" width="8" height="8" fill="#f7d154"/><rect x="22" y="2" width="8" height="8" fill="#86d45c"/>
+                <rect x="2" y="12" width="8" height="8" fill="#3fb8c9"/><rect x="12" y="12" width="8" height="8" fill="#2d4fa3"/><rect x="22" y="12" width="8" height="8" fill="#f2f0e6"/>
+                <rect x="2" y="22" width="8" height="8" fill="#8a5bd6"/><rect x="12" y="22" width="8" height="8" fill="#f08a3c"/><rect x="22" y="22" width="8" height="8" fill="#2f9e5b"/>
+              </svg>
+              <span class="t-name">经典像素</span>
+              <span class="t-blurb">块平均加量化</span>
+            </label>
+            <label class="tile" data-style="handheld" data-block="6" data-levels="0" data-variants="green,gray,amber,blue">
+              <input type="radio" name="style" value="handheld">
+              <svg class="ico" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" fill="#9bbc0f"/>
+                <rect x="2" y="2" width="13" height="13" fill="#0f380f"/>
+                <rect x="17" y="2" width="13" height="13" fill="#306230"/>
+                <rect x="2" y="17" width="13" height="13" fill="#8bac0f"/>
+                <rect x="19" y="19" width="4" height="4" fill="#306230"/><rect x="27" y="19" width="4" height="4" fill="#306230"/>
+                <rect x="23" y="23" width="4" height="4" fill="#306230"/>
+                <rect x="19" y="27" width="4" height="4" fill="#306230"/><rect x="27" y="27" width="4" height="4" fill="#306230"/>
+              </svg>
+              <span class="t-name">掌机绿屏</span>
+              <span class="t-blurb">4 色液晶屏</span>
+            </label>
+            <label class="tile" data-style="console" data-block="8" data-levels="0" data-palette="con">
+              <input type="radio" name="style" value="console">
+              <svg class="ico" viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="1" y="1" width="7" height="7" fill="#10121c"/><rect x="9" y="1" width="7" height="7" fill="#3b4261"/><rect x="17" y="1" width="7" height="7" fill="#8b93a7"/><rect x="25" y="1" width="7" height="7" fill="#f2f0e6"/>
+                <rect x="1" y="9" width="7" height="7" fill="#8e2b3c"/><rect x="9" y="9" width="7" height="7" fill="#e5484d"/><rect x="17" y="9" width="7" height="7" fill="#f08a3c"/><rect x="25" y="9" width="7" height="7" fill="#f7d154"/>
+                <rect x="1" y="17" width="7" height="7" fill="#86d45c"/><rect x="9" y="17" width="7" height="7" fill="#2f9e5b"/><rect x="17" y="17" width="7" height="7" fill="#3fb8c9"/><rect x="25" y="17" width="7" height="7" fill="#2d4fa3"/>
+                <rect x="1" y="25" width="7" height="7" fill="#4f8df0"/><rect x="9" y="25" width="7" height="7" fill="#8a5bd6"/><rect x="17" y="25" width="7" height="7" fill="#e070b8"/><rect x="25" y="25" width="7" height="7" fill="#9a6b45"/>
+              </svg>
+              <span class="t-name">8-bit 主机</span>
+              <span class="t-blurb">固定 16 色</span>
+            </label>
+            <label class="tile" data-style="dither" data-block="4" data-levels="4">
+              <input type="radio" name="style" value="dither">
+              <svg class="ico" viewBox="0 0 32 32" aria-hidden="true">
+                <defs>
+                  <pattern id="ico-dither" width="8" height="8" patternUnits="userSpaceOnUse">
+                    <rect width="4" height="4" fill="#2d4fa3"/>
+                    <rect x="4" y="4" width="4" height="4" fill="#2d4fa3"/>
+                  </pattern>
+                </defs>
+                <rect width="32" height="32" fill="#4f8df0"/>
+                <rect width="32" height="32" fill="url(#ico-dither)"/>
+              </svg>
+              <span class="t-name">抖动</span>
+              <span class="t-blurb">Bayer 有序抖动</span>
+            </label>
+            <label class="tile" data-style="outline" data-block="8" data-levels="4">
+              <input type="radio" name="style" value="outline">
+              <svg class="ico" viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="2" y="2" width="28" height="28" fill="#f2f0e6" stroke="#12121c" stroke-width="4"/>
+                <rect x="12" y="12" width="8" height="8" fill="#e5484d" stroke="#12121c" stroke-width="4"/>
+              </svg>
+              <span class="t-name">描边</span>
+              <span class="t-blurb">色块加描边</span>
+            </label>
+            <label class="tile" data-style="led" data-block="10" data-levels="4">
+              <input type="radio" name="style" value="led">
+              <svg class="ico" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" fill="#0b0d12"/>
+                <circle cx="7" cy="7" r="3.5" fill="#ff8a8a"/><circle cx="16" cy="7" r="3.5" fill="#ffcc66"/><circle cx="25" cy="7" r="3.5" fill="#7cf6a0"/>
+                <circle cx="7" cy="16" r="3.5" fill="#ffcc66"/><circle cx="16" cy="16" r="3.5" fill="#7cf6a0"/><circle cx="25" cy="16" r="3.5" fill="#6fb8d8"/>
+                <circle cx="7" cy="25" r="3.5" fill="#7cf6a0"/><circle cx="16" cy="25" r="3.5" fill="#6fb8d8"/><circle cx="25" cy="25" r="3.5" fill="#e8ecf5"/>
+              </svg>
+              <span class="t-name">点阵灯</span>
+              <span class="t-blurb">发光圆点灯珠</span>
+            </label>
+            <label class="tile" data-style="crt" data-block="6" data-levels="8">
+              <input type="radio" name="style" value="crt">
+              <svg class="ico" viewBox="0 0 32 32" aria-hidden="true">
+                <rect width="32" height="32" fill="#4f8df0"/>
+                <rect x="18" y="4" width="8" height="5" fill="#f7d154"/>
+                <rect x="4" y="16" width="8" height="5" fill="#86d45c"/>
+                <path d="M0 3h32M0 9h32M0 15h32M0 21h32M0 27h32" stroke="#10121c" stroke-width="2"/>
+              </svg>
+              <span class="t-name">显像管</span>
+              <span class="t-blurb">扫描线和暗角</span>
+            </label>
           </div>
-          <div class="meta" id="srcMeta">—</div>
-        </div>
-        <div class="frame">
-          <div class="bar"><span>PIXELATED</span><span>输出</span></div>
-          <div class="stage">
-            <div class="empty" id="outEmpty">等待生成</div>
-            <img id="outImg" class="hidden" alt="像素图">
+        </section>
+
+        <section aria-labelledby="param-title">
+          <h2 id="param-title"><b>02</b> 参数</h2>
+          <div class="field">
+            <label class="f-label" for="block"><span>像素块边长</span><b id="blockVal">8 px</b></label>
+            <input type="range" id="block" min="2" max="64" step="1" value="8">
+            <div class="hint" id="blockHint">数字越大，像素块越大</div>
           </div>
-          <div class="meta" id="outMeta">—</div>
+          <div class="field" id="levelsField">
+            <label class="f-label" for="levels"><span>每通道量化档数</span><b id="levelsVal">16 档 / 4096 色</b></label>
+            <input type="range" id="levels" min="2" max="16" step="1" value="16">
+            <div class="hint">档数越高越接近原图；8 档以下像素风更明显</div>
+          </div>
+          <fieldset class="field" id="variantField" hidden>
+            <legend>配色</legend>
+            <div class="swatches">
+              <label class="swatch"><input type="radio" name="variant" value="green" data-name="绿屏" checked><span class="strip" data-pal="green"></span>绿屏</label>
+              <label class="swatch"><input type="radio" name="variant" value="gray" data-name="黑白"><span class="strip" data-pal="gray"></span>黑白</label>
+              <label class="swatch"><input type="radio" name="variant" value="amber" data-name="琥珀"><span class="strip" data-pal="amber"></span>琥珀</label>
+              <label class="swatch"><input type="radio" name="variant" value="blue" data-name="海蓝"><span class="strip" data-pal="blue"></span>海蓝</label>
+            </div>
+          </fieldset>
+          <div class="field" id="paletteField" hidden>
+            <div class="f-label"><span>固定调色板</span><b>16 色</b></div>
+            <div class="strip pal" id="conStrip" aria-hidden="true"></div>
+            <div class="hint">每个色块落到这 16 种颜色里最接近的一种</div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button type="submit" class="btn primary" id="convert">生成像素图</button>
+          <div class="key-hint"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd></div>
+          <p class="status" id="status" role="status">等待输入…</p>
         </div>
-      </div>
-      <div class="pipeline">
-        <span class="chip"><b>1</b> 解码</span>
-        <span class="chip"><b>2</b> 块平均</span>
-        <span class="chip"><b>3</b> 通道量化</span>
-        <span class="chip"><b>4</b> 最近邻放大</span>
-      </div>
-    </section>
-  </div>
+      </form>
 
-  <section class="card flow-card">
-    <h2>03 / 处理链路</h2>
-    <div class="flow-scroll">
-      <svg class="flow" viewBox="0 0 760 460" role="img" aria-labelledby="flow-title flow-desc">
-        <title id="flow-title">处理链路图</title>
-        <desc id="flow-desc">原图从命令行或网页进来，交给 pixelate 包，经过解码、块平均、量化、最近邻放大四步，输出 PNG。</desc>
-        <defs>
-          <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
-            <path class="head" d="M0 0 L10 5 L0 10 z"/>
-          </marker>
-          <marker id="flow-arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
-            <path class="head-muted" d="M0 0 L10 5 L0 10 z"/>
-          </marker>
-        </defs>
+      <section class="panel view" aria-labelledby="view-title">
+        <div class="panel-head">
+          <h2 id="view-title"><b>03</b> 预览</h2>
+          <div class="head-actions">
+            <button type="button" class="btn" id="pick" disabled>换一张</button>
+            <button type="button" class="btn" id="wallBtn" aria-pressed="false">风格一览</button>
+            <button type="button" class="btn" id="download" disabled>下载 PNG</button>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <button type="button" class="drop" id="drop" aria-describedby="drop-hint">
+            <svg class="drop-fig" viewBox="0 0 72 48" aria-hidden="true">
+              <rect width="72" height="48" fill="#2d4fa3"/>
+              <circle cx="18" cy="15" r="7" fill="#f7d154"/>
+              <path d="M0 48V30L12 17l12 14 9-8 3 3v22z" fill="#8a5bd6"/>
+              <path d="M0 48V37q10-9 20-2t16-2v15z" fill="#2f9e5b"/>
+              <g fill="#f7d154">
+                <rect x="52" y="6" width="4" height="4"/><rect x="52" y="10" width="4" height="4"/><rect x="52" y="14" width="4" height="4"/>
+                <rect x="48" y="10" width="4" height="4"/><rect x="56" y="10" width="4" height="4"/>
+              </g>
+              <g fill="#8a5bd6">
+                <rect x="36" y="28" width="4" height="20"/><rect x="40" y="20" width="4" height="28"/><rect x="44" y="12" width="4" height="36"/>
+                <rect x="48" y="20" width="4" height="28"/><rect x="52" y="28" width="4" height="20"/><rect x="56" y="24" width="4" height="24"/>
+                <rect x="60" y="16" width="4" height="32"/><rect x="64" y="24" width="4" height="24"/><rect x="68" y="32" width="4" height="16"/>
+              </g>
+              <g fill="#2f9e5b">
+                <rect x="36" y="36" width="4" height="12"/><rect x="40" y="32" width="4" height="16"/><rect x="44" y="32" width="4" height="16"/>
+                <rect x="48" y="36" width="4" height="12"/><rect x="52" y="36" width="4" height="12"/><rect x="56" y="32" width="4" height="16"/>
+                <rect x="60" y="32" width="4" height="16"/><rect x="64" y="36" width="4" height="12"/><rect x="68" y="36" width="4" height="12"/>
+              </g>
+              <path d="M36 0v48" stroke="#050608" stroke-width="1" stroke-dasharray="2 2"/>
+            </svg>
+            <span class="drop-title">拖图片到这里，或点击选择</span>
+            <span class="drop-hint" id="drop-hint">PNG / JPG · 最大 32 MB · 载入后自动生成</span>
+          </button>
+          <input type="file" id="file" accept="image/png,image/jpeg" aria-label="选择图片" hidden>
 
-        <rect class="node" x="280" y="8" width="200" height="56" rx="8"/>
-        <text x="380" y="31" text-anchor="middle">原图</text>
-        <text class="t-sub" x="380" y="50" text-anchor="middle">PNG / JPEG</text>
-
-        <line class="link" x1="380" y1="64" x2="380" y2="84"/>
-        <line class="link" x1="160" y1="84" x2="560" y2="84"/>
-        <line class="link" x1="160" y1="84" x2="160" y2="100" marker-end="url(#flow-arrow)"/>
-        <line class="link" x1="560" y1="84" x2="560" y2="100" marker-end="url(#flow-arrow)"/>
-
-        <rect class="node" x="35" y="104" width="250" height="84" rx="8"/>
-        <text x="160" y="129" text-anchor="middle">命令行入口</text>
-        <text class="t-code" x="160" y="150" text-anchor="middle">cmd/pixelate</text>
-        <text class="t-sub" x="160" y="171" text-anchor="middle">-in 读入文件 · -out 写出 PNG</text>
-
-        <rect class="node" x="435" y="104" width="250" height="84" rx="8"/>
-        <text x="560" y="129" text-anchor="middle">网页入口</text>
-        <text class="t-code" x="560" y="150" text-anchor="middle">cmd/pixelate-web</text>
-        <text class="t-sub" x="560" y="171" text-anchor="middle">拖入图片 → POST /api/convert</text>
-
-        <line class="link" x1="160" y1="188" x2="160" y2="206"/>
-        <line class="link" x1="560" y1="188" x2="560" y2="206"/>
-        <line class="link" x1="160" y1="206" x2="560" y2="206"/>
-        <line class="link" x1="360" y1="206" x2="360" y2="232" marker-end="url(#flow-arrow)"/>
-        <text class="t-note" x="372" y="226">进程内调用</text>
-
-        <rect class="frame" x="20" y="236" width="680" height="132" rx="10"/>
-        <text class="t-label" x="36" y="259">pixelate 包</text>
-        <text class="t-sub" x="142" y="259">两种入口共用</text>
-
-        <rect class="step" x="36" y="274" width="141" height="70" rx="8"/>
-        <text x="48" y="295"><tspan class="t-num">1</tspan><tspan class="t-code" dx="7">Decode</tspan></text>
-        <text class="t-cn" x="48" y="316">解码</text>
-        <text class="t-sub" x="48" y="335">读入 PNG / JPEG</text>
-
-        <rect class="step" x="205" y="274" width="141" height="70" rx="8"/>
-        <text x="217" y="295"><tspan class="t-num">2</tspan><tspan class="t-code" dx="7">Pixelate</tspan></text>
-        <text class="t-cn" x="217" y="316">块平均</text>
-        <text class="t-sub" x="217" y="335">每块取一个平均色</text>
-
-        <rect class="step" x="374" y="274" width="141" height="70" rx="8"/>
-        <text x="386" y="295"><tspan class="t-num">3</tspan><tspan class="t-code" dx="7">Quantize</tspan></text>
-        <text class="t-cn" x="386" y="316">量化</text>
-        <text class="t-sub" x="386" y="335">最多 levels³ 色</text>
-
-        <rect class="step" x="543" y="274" width="141" height="70" rx="8"/>
-        <text x="555" y="295"><tspan class="t-num">4</tspan><tspan class="t-code" dx="7">ScaleNearest</tspan></text>
-        <text class="t-cn" x="555" y="316">最近邻放大</text>
-        <text class="t-sub" x="555" y="335">放大回原图尺寸</text>
-
-        <line class="link" x1="181" y1="309" x2="201" y2="309" marker-end="url(#flow-arrow)"/>
-        <line class="link" x1="350" y1="309" x2="370" y2="309" marker-end="url(#flow-arrow)"/>
-        <line class="link" x1="519" y1="309" x2="539" y2="309" marker-end="url(#flow-arrow)"/>
-
-        <line class="link" x1="360" y1="368" x2="360" y2="390" marker-end="url(#flow-arrow)"/>
-        <rect class="result" x="210" y="394" width="300" height="56" rx="8"/>
-        <text x="360" y="417" text-anchor="middle">输出 PNG</text>
-        <text class="t-sub" x="360" y="436" text-anchor="middle">Encode · 尺寸与原图一致</text>
-
-        <path class="back" d="M510 422 H724 V146 H690" marker-end="url(#flow-arrow-muted)"/>
-        <text class="t-note" x="746" y="284" text-anchor="middle" transform="rotate(-90 746 284)">PNG 响应 · 回到页面预览 / 下载</text>
-      </svg>
+          <div class="canvas hidden" id="canvas">
+            <img id="srcImg" alt="原图" draggable="false">
+            <img id="outImg" alt="像素图结果" class="hidden" draggable="false">
+            <span class="tag tag-src">原图</span>
+            <span class="tag tag-out hidden" id="tagOut">结果</span>
+            <span class="tag tag-hint" id="tagHint">点「生成像素图」生成结果</span>
+            <span class="tag tag-busy hidden" id="tagBusy">转换中…</span>
+            <div class="wipe hidden" id="wipe" role="slider" tabindex="0" aria-label="对比位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-orientation="horizontal">
+              <span class="grip"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M6 3 1 8l5 5V3zM10 3l5 5-5 5V3z"/></svg></span>
+            </div>
+          </div>
+          <div class="wall hidden" id="wall"></div>
+        </div>
+        <div class="view-foot">
+          <span id="srcMeta">还没有图片</span>
+          <span id="outMeta">—</span>
+        </div>
+      </section>
     </div>
-  </section>
+
+    <section class="panel doc" aria-labelledby="flow-heading">
+      <h2 id="flow-heading"><b>04</b> 处理链路</h2>
+      <div class="flow-scroll">
+        <svg class="flow" viewBox="0 0 760 440" role="img" aria-labelledby="flow-title flow-desc">
+          <title id="flow-title">处理链路图</title>
+          <desc id="flow-desc">原图从命令行或网页进来，交给 pixelate 包，经过解码、块平均、风格化、最近邻放大四步，输出 PNG。</desc>
+          <defs>
+            <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+              <path class="head" d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+            <marker id="flow-arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+              <path class="head-muted" d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+          </defs>
+
+          <rect class="shadow" x="284" y="12" width="192" height="52"/>
+          <rect class="node" x="280" y="8" width="192" height="52" rx="3"/>
+          <text x="376" y="30" text-anchor="middle">原图</text>
+          <text class="t-sub" x="376" y="49" text-anchor="middle">PNG / JPEG</text>
+
+          <path class="link" d="M376 60V80H160V96" marker-end="url(#flow-arrow)"/>
+          <path class="link" d="M376 80H592V96" marker-end="url(#flow-arrow)"/>
+
+          <rect class="shadow" x="40" y="104" width="248" height="80"/>
+          <rect class="node" x="36" y="100" width="248" height="80" rx="3"/>
+          <text x="160" y="123" text-anchor="middle">命令行入口</text>
+          <text class="t-code" x="160" y="144" text-anchor="middle">cmd/pixelate</text>
+          <text class="t-sub" x="160" y="165" text-anchor="middle">-in 读入文件 · -out 写出 PNG</text>
+
+          <rect class="shadow" x="472" y="104" width="248" height="80"/>
+          <rect class="node" x="468" y="100" width="248" height="80" rx="3"/>
+          <text x="592" y="123" text-anchor="middle">网页入口</text>
+          <text class="t-code" x="592" y="144" text-anchor="middle">cmd/pixelate-web</text>
+          <text class="t-sub" x="592" y="165" text-anchor="middle">拖入图片 → POST /api/convert</text>
+
+          <path class="link" d="M160 180V200H592V180"/>
+          <path class="link" d="M376 200V220" marker-end="url(#flow-arrow)"/>
+          <text class="t-note" x="388" y="216">进程内调用</text>
+
+          <rect class="frame" x="20" y="224" width="712" height="132" rx="4"/>
+          <text class="t-label" x="36" y="248">PIXELATE 包</text>
+          <text class="t-sub" x="170" y="248">两种入口共用</text>
+
+          <rect class="shadow" x="40" y="266" width="150" height="70"/>
+          <rect class="step" x="36" y="262" width="150" height="70" rx="3"/>
+          <text x="48" y="283"><tspan class="t-num">1</tspan><tspan class="t-code" dx="7">Decode</tspan></text>
+          <text class="t-cn" x="48" y="305">解码</text>
+          <text class="t-sub" x="48" y="324">读入 PNG / JPEG</text>
+
+          <rect class="shadow" x="214" y="266" width="150" height="70"/>
+          <rect class="step" x="210" y="262" width="150" height="70" rx="3"/>
+          <text x="222" y="283"><tspan class="t-num">2</tspan><tspan class="t-code" dx="7">Pixelate</tspan></text>
+          <text class="t-cn" x="222" y="305">块平均</text>
+          <text class="t-sub" x="222" y="324">每块取一个平均色</text>
+
+          <rect class="shadow" x="388" y="266" width="150" height="70"/>
+          <rect class="step" x="384" y="262" width="150" height="70" rx="3"/>
+          <text x="396" y="283"><tspan class="t-num">3</tspan><tspan class="t-code" dx="7">Apply</tspan></text>
+          <text class="t-cn" x="396" y="305">风格化</text>
+          <text class="t-sub" x="396" y="324">7 种风格各自处理</text>
+
+          <rect class="shadow" x="562" y="266" width="150" height="70"/>
+          <rect class="step" x="558" y="262" width="150" height="70" rx="3"/>
+          <text x="570" y="283"><tspan class="t-num">4</tspan><tspan class="t-code" dx="7">ScaleNearest</tspan></text>
+          <text class="t-cn" x="570" y="305">最近邻放大</text>
+          <text class="t-sub" x="570" y="324">放大回原图尺寸</text>
+
+          <path class="link" d="M190 297h16" marker-end="url(#flow-arrow)"/>
+          <path class="link" d="M364 297h16" marker-end="url(#flow-arrow)"/>
+          <path class="link" d="M538 297h16" marker-end="url(#flow-arrow)"/>
+
+          <path class="link" d="M376 356v20" marker-end="url(#flow-arrow)"/>
+          <rect class="shadow" x="230" y="384" width="300" height="52"/>
+          <rect class="result" x="226" y="380" width="300" height="52" rx="3"/>
+          <text x="376" y="402" text-anchor="middle">输出 PNG</text>
+          <text class="t-sub" x="376" y="421" text-anchor="middle">Encode · 尺寸与原图一致</text>
+
+          <path class="back" d="M530 406H736V140h-14" marker-end="url(#flow-arrow-muted)"/>
+          <text class="t-note" x="752" y="273" text-anchor="middle" transform="rotate(-90 752 273)">PNG 响应 · 回到页面预览 / 下载</text>
+        </svg>
+      </div>
+    </section>
+  </main>
 
   <footer>无第三方依赖</footer>
 </div>
 
+
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var file = null, srcURL = null, outURL = null;
-  var lastParams = null; // 上次生成用的参数
+  var MAX_SIZE = 32 * 1024 * 1024;
+  var motionOK = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var file = null, srcURL = null, srcW = 0, srcH = 0;
+  var outBlob = null, outURL = null;
+  var lastParams = null; // 当前预览的结果是用什么参数生成的
+  var seq = 0;           // 只认最后一次请求的结果
+  var ctrl = null;       // 正在进行的请求，发新请求前先取消它
+  var wipePct = 50;
+  var wallOpen = false;
+
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('.tile'));
+  var wallSlots = {}; // 风格一览：style -> { el, img, cap, blob, url, params, meta, loading, ctrl }
 
   function status(msg, kind) {
     var el = $('status');
@@ -303,25 +558,138 @@
     el.className = 'status' + (kind ? ' ' + kind : '');
   }
 
+  // 用 CSS 变量里的色值拼一条色带
+  function buildStrip(el, prefix, n) {
+    for (var i = 0; i < n; i++) {
+      var c = document.createElement('i');
+      c.style.background = 'var(--' + prefix + '-' + i + ')';
+      el.appendChild(c);
+    }
+  }
+
+  function styleEl() { return document.querySelector('.tile input:checked').parentNode; }
+  function variantEl() { return document.querySelector('input[name=variant]:checked'); }
+  function tileOf(id) {
+    for (var i = 0; i < tiles.length; i++) if (tiles[i].dataset.style === id) return tiles[i];
+  }
+
+  function describe(p) {
+    return p.name + (p.variantName ? ' · ' + p.variantName : '') + ' · 块 ' + p.block + (p.levels ? ' · ' + p.levels + ' 档' : '');
+  }
+
+  // 当前表单上的参数。风格不看档数、或者没有配色时，对应的项为 0 / 空串。
+  function currentParams() {
+    var el = styleEl(), v = el.dataset.variants ? variantEl() : null;
+    return {
+      style: el.dataset.style,
+      name: el.querySelector('.t-name').textContent,
+      variant: v ? v.value : '',
+      variantName: v ? v.dataset.name : '',
+      block: parseInt($('block').value, 10),
+      levels: parseInt(el.dataset.levels, 10) > 0 ? parseInt($('levels').value, 10) : 0
+    };
+  }
+
   function syncLabels() {
-    $('blockVal').textContent = $('block').value + ' px';
+    var block = parseInt($('block').value, 10);
+    $('blockVal').textContent = block + ' px';
     var lv = parseInt($('levels').value, 10);
     $('levelsVal').textContent = lv + ' 档 / ' + (lv * lv * lv) + ' 色';
+    $('blockHint').textContent = file ? '长边约切 ' + Math.round(Math.max(srcW, srcH) / block) + ' 块' : '数字越大，像素块越大';
   }
-  $('block').addEventListener('input', syncLabels);
-  $('levels').addEventListener('input', syncLabels);
-  syncLabels();
+
+  // 只显示当前风格用得到的参数
+  function syncFields() {
+    var el = styleEl(), id = el.dataset.style;
+    $('levelsField').hidden = parseInt(el.dataset.levels, 10) === 0;
+    $('variantField').hidden = !el.dataset.variants;
+    $('paletteField').hidden = !el.dataset.palette;
+    Object.keys(wallSlots).forEach(function (k) { wallSlots[k].el.classList.toggle('current', k === id); });
+  }
+
+  // 发一次转换请求，p 里是 style / variant / block / levels
+  function request(p, signal) {
+    var fd = new FormData();
+    fd.append('image', file);
+    fd.append('style', p.style);
+    if (p.variant) fd.append('variant', p.variant);
+    fd.append('block', p.block);
+    if (p.levels) fd.append('levels', p.levels);
+    return fetch('/api/convert', { method: 'POST', body: fd, signal: signal }).then(function (res) {
+      if (!res.ok) return res.text().then(function (t) { throw new Error(t.slice(0, 300)); });
+      return res.blob().then(function (blob) {
+        return { blob: blob, size: res.headers.get('X-Output-Size'), cap: res.headers.get('X-Color-Cap') };
+      });
+    });
+  }
+
+  function setBusy(on) {
+    $('convert').disabled = on;
+    $('convert').textContent = on ? '转换中…' : '生成像素图';
+    $('tagBusy').classList.toggle('hidden', !on);
+  }
+
+  function setHasResult(on) {
+    $('outImg').classList.toggle('hidden', !on);
+    $('tagOut').classList.toggle('hidden', !on);
+    $('wipe').classList.toggle('hidden', !on);
+    $('tagHint').classList.toggle('hidden', on);
+  }
+
+  function showResult(out, p) {
+    outBlob = out.blob;
+    if (outURL) URL.revokeObjectURL(outURL);
+    outURL = URL.createObjectURL(outBlob);
+    lastParams = p;
+    $('outImg').src = outURL;
+    setHasResult(true);
+    $('outMeta').textContent = '结果 ' + out.size + ' · 调色板上限 ' + out.cap + ' 色';
+    $('download').disabled = false;
+    status('完成 · ' + describe(p), 'ok');
+    // 窄屏时预览在表单下面，生成完滚过去
+    if (window.innerWidth <= 960) $('stage').scrollIntoView({ behavior: motionOK ? 'smooth' : 'auto', block: 'nearest' });
+  }
+
+  function generate() {
+    if (!file) { status('先选一张图片', 'err'); return; }
+    var p = currentParams(), id = ++seq;
+    if (ctrl) ctrl.abort();
+    ctrl = new AbortController();
+    setBusy(true);
+    status('正在转换…');
+    request(p, ctrl.signal).then(function (out) {
+      if (id !== seq) return; // 期间又发了新请求，这个结果不要了
+      showResult(out, p);
+    }, function (err) {
+      if (err.name === 'AbortError' || id !== seq) return;
+      status('失败：' + err.message, 'err');
+    }).then(function () {
+      if (id === seq) { setBusy(false); ctrl = null; }
+    });
+  }
 
   // 换图后把上一次的结果清掉
   function resetOutput() {
     if (outURL) URL.revokeObjectURL(outURL);
-    outURL = null;
-    lastParams = null;
-    $('outImg').classList.add('hidden');
+    outURL = null; outBlob = null; lastParams = null;
     $('outImg').removeAttribute('src');
-    $('outEmpty').classList.remove('hidden');
+    setHasResult(false);
     $('outMeta').textContent = '—';
     $('download').disabled = true;
+  }
+
+  // 预览框按预览区的可用空间缩放，宽高比保持和原图一致
+  function fit() {
+    if (!file || wallOpen) return;
+    var stage = $('stage'), cs = getComputedStyle(stage);
+    var availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    var availH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (window.innerWidth <= 960) availH = window.innerHeight * 0.7;
+    var s = Math.min(availW / srcW, availH / srcH);
+    if (s > 1) s = Math.floor(s); // 放大只用整数倍，色块的边才是齐的
+    if (!(s > 0)) return;
+    $('canvas').style.width = Math.floor(srcW * s) + 'px';
+    $('canvas').style.height = Math.floor(srcH * s) + 'px';
   }
 
   function loadFile(f) {
@@ -330,7 +698,7 @@
       status('只支持 PNG / JPG', 'err');
       return;
     }
-    if (f.size > 32 * 1024 * 1024) {
+    if (f.size > MAX_SIZE) {
       status('文件超过 32 MB', 'err');
       return;
     }
@@ -338,14 +706,28 @@
     var img = new Image();
     img.onload = function () {
       file = f;
+      srcW = img.naturalWidth;
+      srcH = img.naturalHeight;
       if (srcURL) URL.revokeObjectURL(srcURL);
       srcURL = url;
       $('srcImg').src = url;
-      $('srcImg').classList.remove('hidden');
-      $('srcEmpty').classList.add('hidden');
-      $('srcMeta').textContent = img.naturalWidth + '×' + img.naturalHeight + ' · ' + (f.size / 1024).toFixed(1) + ' KB';
+      $('srcMeta').textContent = srcW + '×' + srcH + ' · ' + (f.size / 1024).toFixed(1) + ' KB';
+      $('wall').style.setProperty('--ar', srcW + ' / ' + srcH);
+
+      // 块大小按图片大小推荐：长边切成的块数，和 640 宽的图用默认值时一样多
+      var def = parseInt(styleEl().dataset.block, 10);
+      $('block').value = Math.max(2, Math.min(64, Math.round(Math.max(srcW, srcH) * def / 640)));
+      syncLabels();
+
+      $('drop').classList.add('hidden');
+      $('canvas').classList.remove('hidden');
+      $('pick').disabled = false;
       resetOutput();
+      clearWall();
+      if (wallOpen) loadWall();
       status('已载入：' + f.name);
+      requestAnimationFrame(fit);
+      generate();
     };
     img.onerror = function () {
       URL.revokeObjectURL(url);
@@ -354,71 +736,213 @@
     img.src = url;
   }
 
+  /* ---------- 风格一览：7 种风格并排 ---------- */
+
+  function buildWall() {
+    tiles.forEach(function (el) {
+      var id = el.dataset.style;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wall-btn';
+      btn.dataset.style = id;
+      var img = document.createElement('img');
+      img.alt = '';
+      img.draggable = false;
+      var cap = document.createElement('span');
+      cap.className = 'wall-cap';
+      btn.appendChild(img);
+      btn.appendChild(cap);
+      btn.addEventListener('click', function () { pickWall(id); });
+      $('wall').appendChild(btn);
+      wallSlots[id] = { el: btn, img: img, cap: cap, blob: null, url: '', params: null, meta: null, loading: false, ctrl: null };
+      setCap(wallSlots[id], el.querySelector('.t-name').textContent, '');
+    });
+  }
+
+  // 风格一览的说明分两行：风格名，下面是参数或进度
+  function setCap(slot, name, detail) {
+    slot.cap.textContent = '';
+    var b = document.createElement('b');
+    b.textContent = name;
+    slot.cap.appendChild(b);
+    if (detail) {
+      var s = document.createElement('span');
+      s.textContent = detail;
+      slot.cap.appendChild(s);
+    }
+  }
+
+  // 没有结果的那种风格各发一次请求，用的是当前的块大小和各自的默认档数
+  function loadWall() {
+    tiles.forEach(function (el) {
+      var slot = wallSlots[el.dataset.style];
+      if (slot.loading || slot.blob) return;
+      var name = el.querySelector('.t-name').textContent;
+      var p = {
+        style: el.dataset.style, name: name,
+        variant: el.dataset.variants ? variantEl().value : '',
+        block: parseInt($('block').value, 10),
+        levels: parseInt(el.dataset.levels, 10) || 0
+      };
+      slot.loading = true;
+      slot.ctrl = new AbortController();
+      setCap(slot, name, '生成中…');
+      request(p, slot.ctrl.signal).then(function (out) {
+        slot.blob = out.blob;
+        slot.url = URL.createObjectURL(out.blob);
+        slot.params = p;
+        slot.meta = out;
+        slot.img.src = slot.url;
+        setCap(slot, name, '块 ' + p.block + (p.levels ? ' · ' + p.levels + ' 档' : ''));
+      }, function (err) {
+        if (err.name === 'AbortError') return;
+        setCap(slot, name, '生成失败，关掉再打开可以重试');
+      }).then(function () { slot.loading = false; });
+    });
+  }
+
+  function clearWall() {
+    Object.keys(wallSlots).forEach(function (id) {
+      var slot = wallSlots[id];
+      if (slot.ctrl) slot.ctrl.abort();
+      if (slot.url) URL.revokeObjectURL(slot.url);
+      slot.url = ''; slot.blob = null; slot.loading = false;
+      slot.img.removeAttribute('src');
+      setCap(slot, tileOf(id).querySelector('.t-name').textContent, '');
+    });
+  }
+
+  // 点风格一览里的一张：选中这种风格，直接把那张结果显示出来
+  function pickWall(id) {
+    var slot = wallSlots[id], input = tileOf(id).querySelector('input');
+    if (!slot.blob) { if (!input.checked) input.checked = true; syncFields(); if (file) generate(); return; }
+    input.checked = true;
+    syncFields();
+    setWall(false);
+    setBusy(false);
+    seq++;
+    showResult(slot.meta, slot.params);
+  }
+
+  function setWall(open) {
+    wallOpen = open;
+    $('wall').classList.toggle('hidden', !open);
+    $('canvas').classList.toggle('hidden', open);
+    $('stage').classList.toggle('wall-open', open);
+    $('wallBtn').textContent = open ? '返回对比' : '风格一览';
+    $('wallBtn').setAttribute('aria-pressed', open ? 'true' : 'false');
+    if (open) loadWall(); else fit();
+  }
+
+  /* ---------- 对比滑块 ---------- */
+
+  var canvas = $('canvas'), wipe = $('wipe'), dragging = false;
+
+  function setWipe(pct) {
+    wipePct = Math.max(0, Math.min(100, pct));
+    canvas.style.setProperty('--wipe', wipePct + '%');
+    wipe.setAttribute('aria-valuenow', String(Math.round(wipePct)));
+  }
+  function wipeFromEvent(e) {
+    var r = canvas.getBoundingClientRect();
+    setWipe((e.clientX - r.left) / r.width * 100);
+  }
+  function startWipe(e) {
+    dragging = true;
+    canvas.setPointerCapture(e.pointerId);
+    wipeFromEvent(e);
+  }
+  // 在图上按住拖动是移动分割线，不能让浏览器把图片拖走
+  canvas.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  canvas.addEventListener('pointerdown', function (e) {
+    if (lastParams && e.isPrimary) startWipe(e);
+  });
+  canvas.addEventListener('pointermove', function (e) { if (dragging) wipeFromEvent(e); });
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    canvas.addEventListener(ev, function () { dragging = false; });
+  });
+  wipe.addEventListener('keydown', function (e) {
+    var step = e.shiftKey ? 10 : 2, to = null;
+    if (e.key === 'ArrowLeft') to = wipePct - step;
+    else if (e.key === 'ArrowRight') to = wipePct + step;
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = 100;
+    if (to !== null) { e.preventDefault(); setWipe(to); }
+  });
+
+  /* ---------- 选图 ---------- */
+
   $('drop').addEventListener('click', function () { $('file').click(); });
-  $('drop').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); }
-  });
-  $('file').addEventListener('change', function (e) { loadFile(e.target.files[0]); });
-  ['dragenter', 'dragover'].forEach(function (ev) {
-    $('drop').addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.add('drag'); });
-  });
-  ['dragleave', 'drop'].forEach(function (ev) {
-    $('drop').addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.remove('drag'); });
-  });
-  $('drop').addEventListener('drop', function (e) {
-    if (e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
-  });
-  // 拖到虚线框外面时浏览器会自己打开图片，拦掉
-  ['dragover', 'drop'].forEach(function (ev) {
-    window.addEventListener(ev, function (e) { e.preventDefault(); });
+  $('pick').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', function (e) {
+    loadFile(e.target.files[0]);
+    e.target.value = ''; // 再选同一个文件也会触发 change
   });
 
-  $('convert').addEventListener('click', function () {
-    if (!file) { status('先选一张图片', 'err'); return; }
-    var btn = $('convert');
-    btn.disabled = true;
-    btn.textContent = '转换中…';
-    status('正在转换…');
-    var params = { block: $('block').value, levels: $('levels').value };
-
-    var fd = new FormData();
-    fd.append('image', file);
-    fd.append('block', params.block);
-    fd.append('levels', params.levels);
-
-    fetch('/api/convert', { method: 'POST', body: fd })
-      .then(function (res) {
-        if (!res.ok) return res.text().then(function (t) { throw new Error(t.slice(0, 300)); });
-        return res.blob().then(function (blob) { return { blob: blob, res: res }; });
-      })
-      .then(function (out) {
-        if (outURL) URL.revokeObjectURL(outURL);
-        outURL = URL.createObjectURL(out.blob);
-        lastParams = params;
-        $('outImg').src = outURL;
-        $('outImg').classList.remove('hidden');
-        $('outEmpty').classList.add('hidden');
-        $('outMeta').textContent = '输出 ' + out.res.headers.get('X-Output-Size') +
-          ' · 颜色上限 ' + out.res.headers.get('X-Color-Cap');
-        $('download').disabled = false;
-        status('完成 · block=' + params.block + ' · levels=' + params.levels, 'ok');
-      })
-      .catch(function (err) { status('失败：' + err.message, 'err'); })
-      .then(function () {
-        btn.disabled = false;
-        btn.textContent = '生成像素图';
-      });
+  // 拖到页面上任何地方都能放下，同时拦掉浏览器自己打开图片
+  var dragDepth = 0;
+  window.addEventListener('dragenter', function () { dragDepth++; $('stage').classList.add('drag'); });
+  window.addEventListener('dragleave', function () { if (--dragDepth <= 0) { dragDepth = 0; $('stage').classList.remove('drag'); } });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dragDepth = 0;
+    $('stage').classList.remove('drag');
+    var fs = e.dataTransfer && e.dataTransfer.files;
+    if (fs && fs.length) loadFile(fs[0]);
   });
 
+  /* ---------- 参数联动 ---------- */
+
+  tiles.forEach(function (el) {
+    el.querySelector('input').addEventListener('change', function () {
+      // 档数回到这个风格的默认值，块大小不动
+      if (parseInt(el.dataset.levels, 10) > 0) $('levels').value = el.dataset.levels;
+      syncFields();
+      syncLabels();
+      if (file) generate();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=variant]'), function (r) {
+    r.addEventListener('change', function () { if (file) generate(); });
+  });
+  ['block', 'levels'].forEach(function (id) {
+    $(id).addEventListener('input', syncLabels);
+    $(id).addEventListener('change', function () { if (file) generate(); }); // 松手才重新生成
+  });
+
+  /* ---------- 生成和下载 ---------- */
+
+  $('controls').addEventListener('submit', function (e) { e.preventDefault(); generate(); });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); generate(); }
+  });
+  $('wallBtn').addEventListener('click', function () {
+    if (!wallOpen && !file) { status('先选一张图片', 'err'); return; }
+    setWall(!wallOpen);
+  });
   $('download').addEventListener('click', function () {
-    if (!outURL || !lastParams) return;
+    if (!outBlob || !lastParams) return;
     var a = document.createElement('a');
     a.href = outURL;
-    a.download = 'pixel-' + lastParams.block + '-' + lastParams.levels + '.png';
+    a.download = 'pixel' + (lastParams.style !== 'pixel' ? '-' + lastParams.style : '') +
+      (lastParams.variant ? '-' + lastParams.variant : '') +
+      '-b' + lastParams.block + (lastParams.levels ? '-l' + lastParams.levels : '') + '.png';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   });
+
+  if (window.ResizeObserver) new ResizeObserver(fit).observe($('stage'));
+  window.addEventListener('resize', fit);
+
+  Array.prototype.forEach.call(document.querySelectorAll('.strip[data-pal]'), function (el) {
+    buildStrip(el, 'pal-' + el.dataset.pal, 4);
+  });
+  buildStrip($('conStrip'), 'con', 16);
+  buildWall();
+  syncFields();
+  syncLabels();
 })();
 </script>
 </body>

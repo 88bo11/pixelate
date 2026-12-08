@@ -57,14 +57,18 @@ func convert(w http.ResponseWriter, r *http.Request) {
 	}
 
 	block, _ := strconv.Atoi(r.FormValue("block"))
-	if block < 1 {
-		block = 8
-	}
 	levels, _ := strconv.Atoi(r.FormValue("levels"))
-	if levels < 2 {
-		levels = 4
+	o, err := pixelate.Resolve(pixelate.Options{
+		Style:   r.FormValue("style"),
+		Variant: r.FormValue("variant"),
+		Block:   block,
+		Levels:  levels,
+	})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
 	}
-	if block > 128 || levels > 16 {
+	if o.Block > 128 || o.Levels > 16 {
 		http.Error(w, "block 需 ≤128，levels 需 ≤16", http.StatusBadRequest)
 		return
 	}
@@ -75,7 +79,11 @@ func convert(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	dst := pixelate.Apply(src, block, levels)
+	dst, err := pixelate.Apply(src, o)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 	var buf bytes.Buffer
 	if err := pixelate.Encode(&buf, dst); err != nil {
 		http.Error(w, "编码 png 失败: "+err.Error(), http.StatusInternalServerError)
@@ -85,7 +93,7 @@ func convert(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "image/png")
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Output-Size", fmt.Sprintf("%dx%d", dst.Bounds().Dx(), dst.Bounds().Dy()))
-	w.Header().Set("X-Color-Cap", strconv.Itoa(pixelate.MaxColors(levels)))
+	w.Header().Set("X-Color-Cap", strconv.Itoa(pixelate.ColorCap(o)))
 	w.Write(buf.Bytes())
 }
 

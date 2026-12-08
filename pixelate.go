@@ -28,14 +28,6 @@ func MaxColors(levels int) int {
 	return levels * levels * levels
 }
 
-// Apply 跑完整流程：Pixelate → Quantize → ScaleNearest，输出和原图一样大。
-// block 是像素块边长，levels 见 MaxColors。
-func Apply(img image.Image, block, levels int) *image.NRGBA {
-	small := Pixelate(img, block)
-	quant := Quantize(small, MaxColors(levels))
-	return ScaleNearest(quant, img.Bounds().Dx(), img.Bounds().Dy())
-}
-
 // Pixelate 把图按 block×block 分块，每块取平均色，得到一张小图。
 // 透明像素先叠到白底上再算，不然透明区会发黑。
 func Pixelate(img image.Image, block int) *image.NRGBA {
